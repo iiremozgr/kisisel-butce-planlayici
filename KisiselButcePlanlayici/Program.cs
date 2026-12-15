@@ -266,9 +266,36 @@ namespace KisiselButcePlanlayici
         // ---------------- 6. SIRALAMA (Array.Sort) ----------------
         static void TutaraGoreSirala()
         {
-            // TODO (1. Üye): Tutarların kopyasını al, Array.Sort(anahtarlar, indeksler)
-            // ile sırala ve kayıtları büyükten küçüğe yazdır.
-            Console.WriteLine("Bu özellik henüz eklenmedi.");
+            Console.WriteLine("--- TUTARA GÖRE SIRALA ---");
+            if (kayitSayisi == 0)
+            {
+                Console.WriteLine("Sıralanacak kayıt yok.");
+                return;
+            }
+
+            // Orijinal diziler bozulmasın diye tutarların ve sıra numaralarının kopyası alınır
+            double[] siraliTutarlar = new double[kayitSayisi];
+            int[] indeksler = new int[kayitSayisi];
+            for (int i = 0; i < kayitSayisi; i++)
+            {
+                siraliTutarlar[i] = tutarlar[i];
+                indeksler[i] = i;
+            }
+
+            // Array.Sort(anahtarlar, eşlikEdenler): tutarları küçükten büyüğe sıralar,
+            // indeksler dizisini de aynı şekilde yeniden düzenler.
+            Array.Sort(siraliTutarlar, indeksler);
+
+            Console.WriteLine("Kayıtlar (en yüksek tutardan en düşüğe):");
+            int sira = 1;
+            // Büyükten küçüğe yazdırmak için dizi sondan başa doğru gezilir
+            for (int j = kayitSayisi - 1; j >= 0; j--)
+            {
+                int i = indeksler[j];
+                string tur = gelirMi[i] ? "GELİR" : "GİDER";
+                Console.WriteLine($"{sira,3}. [{tur}] {aylar[i],2}. ay | {kategoriler[i],-12} | {aciklamalar[i],-20} | {tutarlar[i],10:N2} TL");
+                sira++;
+            }
         }
 
         // ---------------- 7. TASARRUF PLANLAMA (recursive) ----------------
