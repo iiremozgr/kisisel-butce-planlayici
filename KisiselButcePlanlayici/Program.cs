@@ -301,9 +301,55 @@ namespace KisiselButcePlanlayici
         // ---------------- 7. TASARRUF PLANLAMA (recursive) ----------------
         static void TasarrufPlanla()
         {
-            // TODO (1. Üye): Hedef tutar, aylık birikim ve aylık faiz oranını al;
-            // HedefeKacAy(...) öz yinelemeli metoduyla kaç ayda hedefe ulaşılacağını hesapla.
-            Console.WriteLine("Bu özellik henüz eklenmedi.");
+            Console.WriteLine("--- HEDEF TASARRUF PLANLA ---");
+
+            // Başlangıç birikimi: mevcut bakiye (gelirler - giderler), negatifse 0
+            double bakiye = 0;
+            for (int i = 0; i < kayitSayisi; i++)
+                bakiye += gelirMi[i] ? tutarlar[i] : -tutarlar[i];
+            double baslangic = bakiye > 0 ? bakiye : 0;
+            Console.WriteLine($"Başlangıç birikimi (mevcut bakiye): {baslangic:N2} TL");
+
+            double hedef = PozitifSayiAl("Hedef tutar (TL): ");
+            double aylikBirikim = PozitifSayiAl("Her ay biriktireceğiniz tutar (TL): ");
+            double yillikFaiz = SifirVeyaPozitifSayiAl("Yıllık faiz / getiri oranı (%, yoksa 0): ");
+            double aylikFaizOrani = yillikFaiz / 100 / 12;
+
+            if (baslangic >= hedef)
+            {
+                Console.WriteLine("Mevcut bakiyeniz hedefe zaten ulaşmış durumda!");
+                return;
+            }
+
+            int ay = HedefeKacAy(baslangic, hedef, aylikBirikim, aylikFaizOrani, 0);
+
+            if (ay == -1)
+            {
+                Console.WriteLine("Bu birikimle hedefe 50 yıl içinde ulaşılamıyor. Aylık tutarı artırmayı deneyin.");
+                return;
+            }
+
+            int yil = ay / 12;
+            int kalanAy = ay % 12;
+            Console.WriteLine();
+            Console.WriteLine($"Hedefinize {ay} ayda ulaşırsınız ({yil} yıl {kalanAy} ay).");
+            Console.WriteLine($"Bu sürede toplam {aylikBirikim * ay:N2} TL kenara koymuş olursunuz.");
+        }
+
+        // ÖZ YİNELEMELİ (RECURSIVE) METOT
+        // Her çağrıda bir ay ilerler: birikime faiz eklenir, ardından aylık birikim eklenir.
+        // Durma koşulları: birikim hedefe ulaştıysa geçen ay sayısını döndürür;
+        // 600 aya (50 yıl) ulaşıldıysa -1 döndürür (sonsuz çağrıyı önlemek için).
+        static int HedefeKacAy(double birikim, double hedef, double aylikBirikim, double aylikFaizOrani, int ay)
+        {
+            if (birikim >= hedef)
+                return ay;                 // temel durum 1: hedefe ulaşıldı
+
+            if (ay >= 600)
+                return -1;                 // temel durum 2: güvenlik sınırı
+
+            double yeniBirikim = birikim * (1 + aylikFaizOrani) + aylikBirikim;
+            return HedefeKacAy(yeniBirikim, hedef, aylikBirikim, aylikFaizOrani, ay + 1);  // metot kendini çağırır
         }
 
         // ---------------- YARDIMCI METOTLAR ----------------
@@ -329,6 +375,18 @@ namespace KisiselButcePlanlayici
                 if (double.TryParse(Console.ReadLine(), out sayi) && sayi > 0)
                     return sayi;
                 Console.WriteLine("Lütfen sıfırdan büyük bir sayı girin.");
+            }
+        }
+
+        static double SifirVeyaPozitifSayiAl(string mesaj)
+        {
+            double sayi;
+            while (true)
+            {
+                Console.Write(mesaj);
+                if (double.TryParse(Console.ReadLine(), out sayi) && sayi >= 0)
+                    return sayi;
+                Console.WriteLine("Lütfen 0 veya daha büyük bir sayı girin.");
             }
         }
     }
