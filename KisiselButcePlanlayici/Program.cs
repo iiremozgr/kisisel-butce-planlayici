@@ -205,9 +205,62 @@ namespace KisiselButcePlanlayici
         // ---------------- 5. AYLIK FİLTRELEME (döngüler) ----------------
         static void AylikHarcamaFiltrele()
         {
-            // TODO (2. Üye): Kullanıcıdan ay (1-12) al; o aya ait giderleri döngüyle
-            // listele, kategori bazında toplam harcamayı göster.
-            Console.WriteLine("Bu özellik henüz eklenmedi.");
+            Console.WriteLine("--- AYLIK HARCAMALARI FİLTRELE ---");
+            if (kayitSayisi == 0)
+            {
+                Console.WriteLine("Henüz kayıt yok.");
+                return;
+            }
+
+            int ay = TamSayiAl("Hangi ay (1-12): ", 1, 12);
+
+            // Gider kategorileri ve her birinin toplamı (paralel diziler)
+            string[] giderKategorileri = { "Kira", "Market", "Ulaşım", "Fatura", "Eğlence", "Diğer Gider" };
+            double[] kategoriToplamlari = new double[giderKategorileri.Length];
+            double toplamGider = 0;
+            int bulunan = 0;
+
+            Console.WriteLine();
+            Console.WriteLine($"{ay}. ayın giderleri:");
+            for (int i = 0; i < kayitSayisi; i++)
+            {
+                // Sadece giderleri ve seçilen ayı al
+                if (!gelirMi[i] && aylar[i] == ay)
+                {
+                    Console.WriteLine($"  - {kategoriler[i],-12} | {aciklamalar[i],-20} | {tutarlar[i],10:N2} TL");
+                    toplamGider += tutarlar[i];
+                    bulunan++;
+
+                    // Kaydın kategorisini bul ve o kategorinin toplamına ekle
+                    for (int k = 0; k < giderKategorileri.Length; k++)
+                    {
+                        if (kategoriler[i] == giderKategorileri[k])
+                        {
+                            kategoriToplamlari[k] += tutarlar[i];
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (bulunan == 0)
+            {
+                Console.WriteLine($"{ay}. ayda gider kaydı bulunamadı.");
+                return;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("Kategori bazında harcama:");
+            for (int k = 0; k < giderKategorileri.Length; k++)
+            {
+                if (kategoriToplamlari[k] > 0)
+                {
+                    double yuzde = kategoriToplamlari[k] / toplamGider * 100;
+                    Console.WriteLine($"  {giderKategorileri[k],-12}: {kategoriToplamlari[k],10:N2} TL  (%{yuzde:F1})");
+                }
+            }
+            Console.WriteLine("----------------------------------------------");
+            Console.WriteLine($"{ay}. ay toplam gider: {toplamGider:N2} TL ({bulunan} kayıt)");
         }
 
         // ---------------- 6. SIRALAMA (Array.Sort) ----------------
