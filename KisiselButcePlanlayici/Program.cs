@@ -167,9 +167,39 @@ namespace KisiselButcePlanlayici
         // ---------------- 4. ARAMA (string metotları) ----------------
         static void KayitAra()
         {
-            // TODO (2. Üye): Kullanıcıdan aranacak kelimeyi al; ToLower() ve Contains()
-            // kullanarak açıklaması bu kelimeyi içeren kayıtları listele.
-            Console.WriteLine("Bu özellik henüz eklenmedi.");
+            Console.WriteLine("--- AÇIKLAMAYA GÖRE ARA ---");
+            if (kayitSayisi == 0)
+            {
+                Console.WriteLine("Aranacak kayıt yok.");
+                return;
+            }
+
+            string aranan;
+            do
+            {
+                Console.Write("Aranacak kelime: ");
+                aranan = (Console.ReadLine() ?? "").Trim();
+                if (aranan.Length == 0)
+                    Console.WriteLine("Lütfen bir kelime girin.");
+            } while (aranan.Length == 0);
+
+            string arananKucuk = aranan.ToLower();
+            int bulunan = 0;
+
+            for (int i = 0; i < kayitSayisi; i++)
+            {
+                if (aciklamalar[i].ToLower().Contains(arananKucuk))
+                {
+                    string tur = gelirMi[i] ? "GELİR" : "GİDER";
+                    Console.WriteLine($"{i + 1,3}. [{tur}] {aylar[i],2}. ay | {kategoriler[i],-12} | {aciklamalar[i],-20} | {tutarlar[i],10:N2} TL");
+                    bulunan++;
+                }
+            }
+
+            if (bulunan == 0)
+                Console.WriteLine($"\"{aranan}\" içeren kayıt bulunamadı.");
+            else
+                Console.WriteLine($"Toplam {bulunan} kayıt bulundu.");
         }
 
         // ---------------- 5. AYLIK FİLTRELEME (döngüler) ----------------
