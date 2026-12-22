@@ -28,7 +28,7 @@ namespace KisiselButcePlanlayici
             do
             {
                 MenuyuGoster();
-                secim = TamSayiAl("Seçiminiz: ", 0, 7);
+                secim = TamSayiAl("Seçiminiz: ", 0, 8);
                 Console.WriteLine();
 
                 switch (secim)
@@ -40,6 +40,7 @@ namespace KisiselButcePlanlayici
                     case 5: AylikHarcamaFiltrele(); break;
                     case 6: TutaraGoreSirala(); break;
                     case 7: TasarrufPlanla(); break;
+                    case 8: KayitSil(); break;
                     case 0: Console.WriteLine("Programdan çıkılıyor. İyi günler!"); break;
                 }
 
@@ -66,6 +67,7 @@ namespace KisiselButcePlanlayici
             Console.WriteLine("5. Aylık Harcamaları Filtrele");
             Console.WriteLine("6. Tutara Göre Sırala");
             Console.WriteLine("7. Hedef Tasarruf Planla");
+            Console.WriteLine("8. Kayıt Sil");
             Console.WriteLine("0. Çıkış");
             Console.WriteLine("----------------------------------------------");
         }
@@ -351,7 +353,33 @@ namespace KisiselButcePlanlayici
             double yeniBirikim = birikim * (1 + aylikFaizOrani) + aylikBirikim;
             return HedefeKacAy(yeniBirikim, hedef, aylikBirikim, aylikFaizOrani, ay + 1);  // metot kendini çağırır
         }
+                // ---------------- 8. KAYIT SİLME ----------------
+        static void KayitSil()
+        {
+            if (kayitSayisi == 0)
+            {
+                Console.WriteLine("Silinecek kayıt yok.");
+                return;
+            }
 
+            KayitlariListele();
+            int numara = TamSayiAl("Silinecek kayıt numarası: ", 1, kayitSayisi);
+            int indeks = numara - 1;   // liste 1'den, dizi 0'dan başlar
+            string silinen = aciklamalar[indeks];
+
+            // Silinen kaydın arkasındakileri bir geri kaydır
+            for (int i = indeks; i < kayitSayisi - 1; i++)
+            {
+                aciklamalar[i] = aciklamalar[i + 1];
+                kategoriler[i] = kategoriler[i + 1];
+                tutarlar[i] = tutarlar[i + 1];
+                gelirMi[i] = gelirMi[i + 1];
+                aylar[i] = aylar[i + 1];
+            }
+
+            kayitSayisi--;
+            Console.WriteLine($"Kayıt silindi: {silinen}");
+        }
         // ---------------- YARDIMCI METOTLAR ----------------
         // Geçersiz giriş yapıldıkça tekrar sorar (TryParse ile veri kontrolü).
         static int TamSayiAl(string mesaj, int min, int max)
