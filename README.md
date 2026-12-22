@@ -22,8 +22,8 @@ C# konsol uygulaması.
 ## Ekip Üyeleri
 | Üye | GitHub |
 |-----|--------|
-| Ad Soyad | @kullanici |
-| Ad Soyad | @kullanici |
+| İrem Özgür | @iiremozgr |
+| Firdevs Salihoğlu | @Fortuna-777 |
 
 ## Çalıştırma
 Projeyi Visual Studio ile açıp F5 tuşuna basın.
