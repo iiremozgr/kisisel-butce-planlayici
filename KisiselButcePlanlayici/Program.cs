@@ -28,7 +28,7 @@ namespace KisiselButcePlanlayici
             do
             {
                 MenuyuGoster();
-                secim = TamSayiAl("Seçiminiz: ", 0, 8);
+                secim = TamSayiAl("Seçiminiz: ", 0, 9);
                 Console.WriteLine();
 
                 switch (secim)
@@ -41,6 +41,7 @@ namespace KisiselButcePlanlayici
                     case 6: TutaraGoreSirala(); break;
                     case 7: TasarrufPlanla(); break;
                     case 8: KayitSil(); break;
+                     case 9: YillikOzet(); break;
                     case 0: Console.WriteLine("Programdan çıkılıyor. İyi günler!"); break;
                 }
 
@@ -68,6 +69,7 @@ namespace KisiselButcePlanlayici
             Console.WriteLine("6. Tutara Göre Sırala");
             Console.WriteLine("7. Hedef Tasarruf Planla");
             Console.WriteLine("8. Kayıt Sil");
+            Console.WriteLine("9. 12 Aylık Özet");
             Console.WriteLine("0. Çıkış");
             Console.WriteLine("----------------------------------------------");
         }
@@ -379,6 +381,32 @@ namespace KisiselButcePlanlayici
 
             kayitSayisi--;
             Console.WriteLine($"Kayıt silindi: {silinen}");
+        }
+                // ---------------- 9. 12 AYLIK ÖZET ----------------
+        static void YillikOzet()
+        {
+            if (kayitSayisi == 0)
+            {
+                Console.WriteLine("Henüz kayıt yok.");
+                return;
+            }
+
+            Console.WriteLine("--- 12 AYLIK GELİR-GİDER ÖZETİ ---");
+            for (int ay = 1; ay <= 12; ay++)
+            {
+                double gelir = 0, gider = 0;
+                for (int i = 0; i < kayitSayisi; i++)
+                {
+                    if (aylar[i] == ay)
+                    {
+                        if (gelirMi[i])
+                            gelir += tutarlar[i];
+                        else
+                            gider += tutarlar[i];
+                    }
+                }
+                Console.WriteLine($"{ay,2}. ay | Gelir: {gelir,10:N2} | Gider: {gider,10:N2} | Fark: {gelir - gider,10:N2} TL");
+            }
         }
         // ---------------- YARDIMCI METOTLAR ----------------
         // Geçersiz giriş yapıldıkça tekrar sorar (TryParse ile veri kontrolü).
